@@ -11,33 +11,33 @@ Link::Link(uint16_t opcode) : Instruction(opcode) {
     this->data_size = SIZE_WORD;
 }
 
-void Link::execute(CPUState& cpu_state) const {
+void Link::execute(CPU& cpu) const {
     uint32_t pc;
     uint32_t addr_data;
     uint32_t stack_ptr;
     int16_t displacement;
 
-    pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    displacement = cpu_state.memory.get(pc, this->data_size);
+    displacement = cpu.read(pc, this->data_size);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    addr_data = cpu_state.registers.get(this->addr_reg, SIZE_LONG);
-    cpu_state.stack_push(SIZE_LONG, addr_data);
+    addr_data = cpu.registers.get(this->addr_reg, SIZE_LONG);
+    cpu.stack_push(SIZE_LONG, addr_data);
 
-    stack_ptr = cpu_state.registers.get(REG_USP, SIZE_LONG);
-    cpu_state.registers.set(this->addr_reg, SIZE_LONG, stack_ptr);
-    cpu_state.registers.set(REG_USP, SIZE_LONG, stack_ptr + displacement);
+    stack_ptr = cpu.registers.get(REG_USP, SIZE_LONG);
+    cpu.registers.set(this->addr_reg, SIZE_LONG, stack_ptr);
+    cpu.registers.set(REG_USP, SIZE_LONG, stack_ptr + displacement);
 }
 
-std::string Link::disassembly(CPUState& cpu_state) const {
+std::string Link::disassembly(CPU& cpu) const {
     int16_t displacement;
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    displacement = cpu_state.memory.get(pc, this->data_size);
+    displacement = cpu.read(pc, this->data_size);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "link " << DISASSEMBLER::reg(this->addr_reg)

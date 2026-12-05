@@ -37,36 +37,36 @@ Negx::Negx(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Negx::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Negx::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t extend_data = cpu_state.registers.get(SR_FLAG_EXTEND) ? 1 : 0;
+    uint32_t extend_data = cpu.registers.get(SR_FLAG_EXTEND) ? 1 : 0;
     uint32_t src_data = 0;
-    uint32_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
+    uint32_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
     uint64_t result = static_cast<uint64_t>(src_data) - dest_data - extend_data;
 
-    cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
+    cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
 
     if (!IS_ZERO(result, this->data_size)) { // change only if non zero
-        cpu_state.registers.set(SR_FLAG_ZERO, false);
+        cpu.registers.set(SR_FLAG_ZERO, false);
     }
 
-    cpu_state.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, IS_OVERFLOW_SUB(dest_data, src_data, result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_CARRY, IS_CARRY(result, this->data_size));
+    cpu.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, this->data_size));
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, this->data_size));
+    cpu.registers.set(SR_FLAG_OVERFLOW, IS_OVERFLOW_SUB(dest_data, src_data, result, this->data_size));
+    cpu.registers.set(SR_FLAG_CARRY, IS_CARRY(result, this->data_size));
 }
 
-std::string Negx::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Negx::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "negx" << DISASSEMBLER::size_suffix(this->data_size)
-           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
     return output.str();
 }
 

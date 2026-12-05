@@ -2,7 +2,7 @@
 #include <catch2/generators/catch_generators.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -10,12 +10,12 @@ using namespace M68K;
 
 TEST_CASE("DIV: divu #$0002, D0", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x80FC); // divu #$0002, D0
-    CPUState state = CPUState();
+    auto state = make_state();
     uint32_t return_data;
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x000A);
-    state.memory.set(0, DataSize::SIZE_WORD, 0x80FC); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0x0003); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0x80FC); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0x0003); // imm
 
     instruction.get()->execute(state);
     return_data = state.registers.get(REG_D0, DataSize::SIZE_WORD);
@@ -39,12 +39,12 @@ TEST_CASE("DIV: divu #$0002, D0", "[instruction][div]") {
 
 TEST_CASE("DIV: muls #$FFFE, D0", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x81FC); // muls #$FFFE, D0
-    CPUState state = CPUState();
+    auto state = make_state();
     int32_t return_data;
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x000A);
-    state.memory.set(0, DataSize::SIZE_WORD, 0x81FC); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0xFFFD); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0x81FC); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0xFFFD); // imm
 
     instruction.get()->execute(state);
 
@@ -69,9 +69,9 @@ TEST_CASE("DIV: muls #$FFFE, D0", "[instruction][div]") {
 
 TEST_CASE("DIV: divu #2, D0 (32-bit dividend)", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x80FC);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x80FC);
-    state.memory.set(2, SIZE_WORD, 0x0002);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x80FC);
+    state.bus.write(2, SIZE_WORD, 0x0002);
     state.registers.set(REG_D0, SIZE_LONG, 0x00010000);
 
     instruction.get()->execute(state);
@@ -82,9 +82,9 @@ TEST_CASE("DIV: divu #2, D0 (32-bit dividend)", "[instruction][div]") {
 
 TEST_CASE("DIV: divu #2, D0 (overflow)", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x80FC);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x80FC);
-    state.memory.set(2, SIZE_WORD, 0x0002);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x80FC);
+    state.bus.write(2, SIZE_WORD, 0x0002);
     state.registers.set(REG_D0, SIZE_LONG, 0x00100000);
 
     instruction.get()->execute(state);
@@ -94,9 +94,9 @@ TEST_CASE("DIV: divu #2, D0 (overflow)", "[instruction][div]") {
 
 TEST_CASE("DIV: divs #4, D0 (negative dividend)", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x81FC);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x81FC);
-    state.memory.set(2, SIZE_WORD, 0x0004);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x81FC);
+    state.bus.write(2, SIZE_WORD, 0x0004);
     state.registers.set(REG_D0, SIZE_LONG, 0xFFFE795F);
 
     instruction.get()->execute(state);
@@ -106,9 +106,9 @@ TEST_CASE("DIV: divs #4, D0 (negative dividend)", "[instruction][div]") {
 
 TEST_CASE("DIV: divs #1, D0 (overflow)", "[instruction][div]") {
     auto instruction = INSTRUCTION::Div::create(0x81FC);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x81FC);
-    state.memory.set(2, SIZE_WORD, 0x0001);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x81FC);
+    state.bus.write(2, SIZE_WORD, 0x0001);
     state.registers.set(REG_D0, SIZE_LONG, 0x00100000);
 
     instruction.get()->execute(state);
@@ -119,10 +119,10 @@ TEST_CASE("DIV: divs #1, D0 (overflow)", "[instruction][div]") {
 TEST_CASE("DIV: divu/divs #0, D0 (zero divide)", "[instruction][div]") {
     uint16_t opcode = GENERATE(0x80FC, 0x81FC);
     auto instruction = INSTRUCTION::Div::create(opcode);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, opcode);
-    state.memory.set(2, SIZE_WORD, 0x0000);
-    state.memory.set(VECTOR_ZERO_DIVIDE * 4, SIZE_LONG, 0x3000);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, opcode);
+    state.bus.write(2, SIZE_WORD, 0x0000);
+    state.bus.write(VECTOR_ZERO_DIVIDE * 4, SIZE_LONG, 0x3000);
     state.registers.set(REG_A7, SIZE_LONG, 0x1000);
     state.registers.set(REG_D0, SIZE_LONG, 0x12345678);
     state.registers.set(SR_FLAG_CARRY, true);
@@ -131,5 +131,5 @@ TEST_CASE("DIV: divu/divs #0, D0 (zero divide)", "[instruction][div]") {
     CHECK(state.registers.get(REG_D0, SIZE_LONG) == 0x12345678);
     CHECK(state.registers.get(REG_PC, SIZE_LONG) == 0x3000);
     CHECK(state.registers.get(SR_FLAG_CARRY) == false);
-    CHECK(state.memory.get(0x0FFC, SIZE_LONG) == 4);
+    CHECK(state.bus.read(0x0FFC, SIZE_LONG) == 4);
 }

@@ -59,38 +59,38 @@ Move::Move(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Move::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Move::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     uint32_t src_data = 0;
 
-    src_data = cpu_state.get_data(this->src_mode, this->src_reg, this->data_size);
+    src_data = cpu.get_data(this->src_mode, this->src_reg, this->data_size);
 
     if (this->is_movea) {
         if (this->data_size == SIZE_WORD) {
             src_data = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(src_data)));
         }
-        cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_LONG, src_data);
+        cpu.set_data(this->dest_mode, this->dest_reg, SIZE_LONG, src_data);
     } else {
-        cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, src_data);
-        cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(src_data, this->data_size));
-        cpu_state.registers.set(SR_FLAG_ZERO, src_data == 0);
-        cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-        cpu_state.registers.set(SR_FLAG_CARRY, false);
+        cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, src_data);
+        cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(src_data, this->data_size));
+        cpu.registers.set(SR_FLAG_ZERO, src_data == 0);
+        cpu.registers.set(SR_FLAG_OVERFLOW, false);
+        cpu.registers.set(SR_FLAG_CARRY, false);
     }
 }
 
-std::string Move::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Move::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << (this->is_movea ? "movea" : "move") << DISASSEMBLER::size_suffix(this->data_size)
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu_state)
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu)
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,11 +9,11 @@ using namespace M68K;
 
 TEST_CASE("ADD: add.w #$CCDD, D1", "[instruction][add]") {
     auto instruction = INSTRUCTION::Add::create(0xD27C); // add.w $AABBCCDD, D1
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D1, DataSize::SIZE_LONG, 0x11111111);
-    state.memory.set(0, DataSize::SIZE_WORD, 0xD27C); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0xCCDD); // value to add
+    state.bus.write(0, DataSize::SIZE_WORD, 0xD27C); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0xCCDD); // value to add
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D1, DataSize::SIZE_LONG);
@@ -34,11 +34,11 @@ TEST_CASE("ADD: add.w #$CCDD, D1", "[instruction][add]") {
 
 TEST_CASE("ADD: add.w (A1), D0", "[instruction][add]") {
     auto instruction = INSTRUCTION::Add::create(0xD051); // add.w (A1), D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_A1, DataSize::SIZE_LONG, 0x1000);
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x0001);
-    state.memory.set(0x1000, DataSize::SIZE_WORD, 0x7FFF);
+    state.bus.write(0x1000, DataSize::SIZE_WORD, 0x7FFF);
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_LONG);
@@ -59,14 +59,14 @@ TEST_CASE("ADD: add.w (A1), D0", "[instruction][add]") {
 
 TEST_CASE("ADD: add.w D0, (A1)", "[instruction][add]") {
     auto instruction = INSTRUCTION::Add::create(0xD151); // add.w D0, (A1)
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_A1, DataSize::SIZE_LONG, 0x1000);
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x0001);
-    state.memory.set(0x1000, DataSize::SIZE_WORD, 0x7FFF);
+    state.bus.write(0x1000, DataSize::SIZE_WORD, 0x7FFF);
 
     instruction.get()->execute(state);
-    uint32_t return_data = state.memory.get(0x1000, DataSize::SIZE_WORD);
+    uint32_t return_data = state.bus.read(0x1000, DataSize::SIZE_WORD);
     CHECK(return_data == 0x00008000);
 
     bool flag_extend = state.registers.get(SR_FLAG_EXTEND);
@@ -84,7 +84,7 @@ TEST_CASE("ADD: add.w D0, (A1)", "[instruction][add]") {
 
 TEST_CASE("ADD: add.l D0, D1 (carry)", "[instruction][add]") {
     auto instruction = INSTRUCTION::Add::create(0xD280);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0xFFFFFFFF);
     state.registers.set(REG_D1, SIZE_LONG, 0x00000001);
 
@@ -95,7 +95,7 @@ TEST_CASE("ADD: add.l D0, D1 (carry)", "[instruction][add]") {
 
 TEST_CASE("ADD: add.l D0, D1 (overflow)", "[instruction][add]") {
     auto instruction = INSTRUCTION::Add::create(0xD280);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x7FFFFFFF);
     state.registers.set(REG_D1, SIZE_LONG, 0x00000001);
 

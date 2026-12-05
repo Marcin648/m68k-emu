@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("MOVEQ: moveq #100, D0", "[instruction][moveq]") {
     auto instruction = INSTRUCTION::Moveq::create(0x7064); // moveq #100, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_LONG);
@@ -30,7 +30,7 @@ TEST_CASE("MOVEQ: moveq #100, D0", "[instruction][moveq]") {
 
 TEST_CASE("MOVEQ: moveq #-1, D0 (sign-extended)", "[instruction][moveq]") {
     auto instruction = INSTRUCTION::Moveq::create(0x70FF);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000000);
 
     instruction.get()->execute(state);

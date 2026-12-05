@@ -1,2 +1,3 @@
+#pragma once
 #include "cpu.hpp"
-//#include "registers.hpp"
+#include "instruction_decoder.hpp"

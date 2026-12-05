@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("ADDA: adda.w D0, A1", "[instruction][adda]") {
     auto instruction = INSTRUCTION::Adda::create(0xD2C0); // adda.w D0, A1
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_A1, DataSize::SIZE_LONG, 0x2000);
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x1000);
@@ -33,7 +33,7 @@ TEST_CASE("ADDA: adda.w D0, A1", "[instruction][adda]") {
 
 TEST_CASE("ADDA: adda.w D0, A1 (sign-extended source)", "[instruction][adda]") {
     auto instruction = INSTRUCTION::Adda::create(0xD2C0);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x0000FFFF);
     state.registers.set(REG_A1, SIZE_LONG, 0x00010000);
 
@@ -43,7 +43,7 @@ TEST_CASE("ADDA: adda.w D0, A1 (sign-extended source)", "[instruction][adda]") {
 
 TEST_CASE("ADDA: adda.w D0, A1 (32-bit result)", "[instruction][adda]") {
     auto instruction = INSTRUCTION::Adda::create(0xD2C0);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000001);
     state.registers.set(REG_A1, SIZE_LONG, 0x0000FFFF);
 

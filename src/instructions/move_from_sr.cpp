@@ -17,23 +17,23 @@ MoveFromSR::MoveFromSR(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void MoveFromSR::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void MoveFromSR::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t sr_data = cpu_state.registers.get(REG_SR, SIZE_WORD);
-    cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_WORD, sr_data);
+    uint32_t sr_data = cpu.registers.get(REG_SR, SIZE_WORD);
+    cpu.set_data(this->dest_mode, this->dest_reg, SIZE_WORD, sr_data);
 }
 
-std::string MoveFromSR::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string MoveFromSR::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "move" << DISASSEMBLER::size_suffix(SIZE_WORD)
-           << " sr, " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_WORD, cpu_state);
+           << " sr, " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_WORD, cpu);
 
     return output.str();
 }

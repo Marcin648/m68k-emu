@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,12 +9,12 @@ using namespace M68K;
 
 TEST_CASE("SUBI: subi.w #$0001, D0", "[instruction][subi]") {
     auto instruction = INSTRUCTION::Subi::create(0x0440); // subi.w #$0001, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x8000);
 
-    state.memory.set(0, DataSize::SIZE_WORD, 0x0440); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0x0001); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0x0440); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0x0001); // imm
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_WORD);
@@ -35,9 +35,9 @@ TEST_CASE("SUBI: subi.w #$0001, D0", "[instruction][subi]") {
 
 TEST_CASE("SUBI: subi.l #1, D0 (borrow)", "[instruction][subi]") {
     auto instruction = INSTRUCTION::Subi::create(0x0480);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x0480);
-    state.memory.set(2, SIZE_LONG, 0x00000001);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x0480);
+    state.bus.write(2, SIZE_LONG, 0x00000001);
     state.registers.set(REG_D0, SIZE_LONG, 0x00000000);
 
     instruction.get()->execute(state);

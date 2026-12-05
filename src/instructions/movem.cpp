@@ -43,62 +43,62 @@ Movem::Movem(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Movem::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Movem::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    uint16_t register_mask = cpu_state.memory.get(pc, SIZE_WORD);
+    uint16_t register_mask = cpu.read(pc, SIZE_WORD);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     if (this->addr_mode == ADDR_MODE_INDIRECT_PREDECREMENT) {
-        uint32_t addr = cpu_state.registers.get(this->addr_reg, SIZE_LONG);
+        uint32_t addr = cpu.registers.get(this->addr_reg, SIZE_LONG);
         for (int i = 15; i >= 0; i--) {
             if (register_mask & (1 << (15 - i))) {
                 addr -= this->data_size;
-                cpu_state.memory.set(addr, this->data_size, cpu_state.registers.get(static_cast<RegisterType>(i), this->data_size));
+                cpu.write(addr, this->data_size, cpu.registers.get(static_cast<RegisterType>(i), this->data_size));
             }
         }
-        cpu_state.registers.set(this->addr_reg, SIZE_LONG, addr);
+        cpu.registers.set(this->addr_reg, SIZE_LONG, addr);
         return;
     }
 
     uint32_t addr = 0;
     if (this->addr_mode == ADDR_MODE_INDIRECT_POSTINCREMENT) {
-        addr = cpu_state.registers.get(this->addr_reg, SIZE_LONG);
+        addr = cpu.registers.get(this->addr_reg, SIZE_LONG);
     } else {
-        addr = cpu_state.get_control_address(this->addr_mode, this->addr_reg, this->data_size);
+        addr = cpu.get_control_address(this->addr_mode, this->addr_reg, this->data_size);
     }
 
     for (int i = 0; i < 16; i++) {
         if (register_mask & (1 << i)) {
             RegisterType reg = static_cast<RegisterType>(i);
             if (this->to_registers) {
-                uint32_t data = cpu_state.memory.get(addr, this->data_size);
+                uint32_t data = cpu.read(addr, this->data_size);
                 if (this->data_size == SIZE_WORD) {
                     data = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(data)));
                 }
-                cpu_state.registers.set(reg, SIZE_LONG, data);
+                cpu.registers.set(reg, SIZE_LONG, data);
             } else {
-                cpu_state.memory.set(addr, this->data_size, cpu_state.registers.get(reg, this->data_size));
+                cpu.write(addr, this->data_size, cpu.registers.get(reg, this->data_size));
             }
             addr += this->data_size;
         }
     }
 
     if (this->addr_mode == ADDR_MODE_INDIRECT_POSTINCREMENT) {
-        cpu_state.registers.set(this->addr_reg, SIZE_LONG, addr);
+        cpu.registers.set(this->addr_reg, SIZE_LONG, addr);
     }
 }
 
-std::string Movem::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Movem::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    uint16_t register_mask = cpu_state.memory.get(pc, SIZE_WORD);
+    uint16_t register_mask = cpu.read(pc, SIZE_WORD);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::string list_str = register_list(register_mask, this->addr_mode == ADDR_MODE_INDIRECT_PREDECREMENT);
-    std::string addr_str = DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu_state);
+    std::string addr_str = DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu);
 
     std::ostringstream output;
     output << "movem" << DISASSEMBLER::size_suffix(this->data_size) << " ";

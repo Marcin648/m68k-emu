@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("SUBQ: subq #7, D0", "[instruction][subq]") {
     auto instruction = INSTRUCTION::Subq::create(0x5E40); // subq #7, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_WORD, 107);
 
@@ -32,7 +32,7 @@ TEST_CASE("SUBQ: subq #7, D0", "[instruction][subq]") {
 
 TEST_CASE("SUBQ: subq.l #1, D0 (borrow)", "[instruction][subq]") {
     auto instruction = INSTRUCTION::Subq::create(0x5380);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000000);
 
     instruction.get()->execute(state);
@@ -42,7 +42,7 @@ TEST_CASE("SUBQ: subq.l #1, D0 (borrow)", "[instruction][subq]") {
 
 TEST_CASE("SUBQ: subq.w #1, D0 (overflow)", "[instruction][subq]") {
     auto instruction = INSTRUCTION::Subq::create(0x5340);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00008000);
 
     instruction.get()->execute(state);
@@ -52,7 +52,7 @@ TEST_CASE("SUBQ: subq.w #1, D0 (overflow)", "[instruction][subq]") {
 
 TEST_CASE("SUBQ: subq.w #1, A0 (full 32-bit, no flags)", "[instruction][subq]") {
     auto instruction = INSTRUCTION::Subq::create(0x5348);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_A0, SIZE_LONG, 0x00010000);
 
     instruction.get()->execute(state);

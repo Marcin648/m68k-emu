@@ -1,14 +1,15 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "test_helpers.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 
 using namespace M68K;
 
 TEST_CASE("Scc: svs D0 (V set)", "[instruction][scc]") {
     uint32_t return_data;
-    CPUState state = CPUState();
+    auto state = make_state();
 
     auto instruction = INSTRUCTION::Scc::create(0x59C0); // svs D0
 
@@ -22,7 +23,7 @@ TEST_CASE("Scc: svs D0 (V set)", "[instruction][scc]") {
 
 TEST_CASE("Scc: svs D0 (V clear)", "[instruction][scc]") {
     uint32_t return_data;
-    CPUState state = CPUState();
+    auto state = make_state();
 
     auto instruction = INSTRUCTION::Scc::create(0x59C0); // svs D0
 

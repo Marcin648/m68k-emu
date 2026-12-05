@@ -32,21 +32,21 @@ Exg::Exg(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Exg::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Exg::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t src_data = cpu_state.registers.get(this->src_reg, SIZE_LONG);
-    uint32_t dest_data = cpu_state.registers.get(this->dest_reg, SIZE_LONG);
-    cpu_state.registers.set(this->src_reg, SIZE_LONG, dest_data);
-    cpu_state.registers.set(this->dest_reg, SIZE_LONG, src_data);
+    uint32_t src_data = cpu.registers.get(this->src_reg, SIZE_LONG);
+    uint32_t dest_data = cpu.registers.get(this->dest_reg, SIZE_LONG);
+    cpu.registers.set(this->src_reg, SIZE_LONG, dest_data);
+    cpu.registers.set(this->dest_reg, SIZE_LONG, src_data);
 }
 
-std::string Exg::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Exg::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "exg " << DISASSEMBLER::reg(this->dest_reg) << ", " << DISASSEMBLER::reg(this->src_reg);

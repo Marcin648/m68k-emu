@@ -31,18 +31,18 @@ CcrLogic::CcrLogic(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void CcrLogic::execute(CPUState& cpu_state) const {
-    if (this->is_sr && !cpu_state.require_supervisor()) {
+void CcrLogic::execute(CPU& cpu) const {
+    if (this->is_sr && !cpu.require_supervisor()) {
         return;
     }
 
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     DataSize size = this->is_sr ? SIZE_WORD : SIZE_BYTE;
-    uint32_t src_data = cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, size);
-    uint32_t result = cpu_state.registers.get(REG_SR, size);
+    uint32_t src_data = cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, size);
+    uint32_t result = cpu.registers.get(REG_SR, size);
 
     switch (this->instruction_type) {
         case InstructionType::ORI: result |= src_data; break;
@@ -51,20 +51,20 @@ void CcrLogic::execute(CPUState& cpu_state) const {
     }
 
     if (this->is_sr) {
-        cpu_state.registers.set(REG_SR, SIZE_WORD, result);
+        cpu.registers.set(REG_SR, SIZE_WORD, result);
     } else {
-        cpu_state.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(result));
+        cpu.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(result));
     }
 }
 
-std::string CcrLogic::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string CcrLogic::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << this->instruction_str
-           << " " << DISASSEMBLER::effective_address(ADDR_MODE_IMMEDIATE, REG_D0, this->is_sr ? SIZE_WORD : SIZE_BYTE, cpu_state)
+           << " " << DISASSEMBLER::effective_address(ADDR_MODE_IMMEDIATE, REG_D0, this->is_sr ? SIZE_WORD : SIZE_BYTE, cpu)
            << (this->is_sr ? ", sr" : ", ccr");
 
     return output.str();

@@ -1,16 +1,17 @@
 #include <catch2/catch_test_macros.hpp>
 #include "m68k.hpp"
+#include "test_helpers.hpp"
 
 using namespace M68K;
 
 TEST_CASE("Program: sha256", "[program]") {
-    CPU cpu = CPU();
+    auto cpu = make_cpu();
     cpu.load_elf(M68K_TEST_BINARY_DIR "/sha256.elf");
 
     uint32_t data_ptr = 0x4000;
     uint32_t done_ptr = data_ptr + 32;
 
-    while (cpu.state.memory.get(done_ptr, SIZE_LONG) == 0) {
+    while (cpu.bus.read(done_ptr, SIZE_LONG) == 0) {
         cpu.step();
     }
 
@@ -22,6 +23,6 @@ TEST_CASE("Program: sha256", "[program]") {
     };
 
     for (size_t i = 0; i < 32; i++) {
-        CHECK(cpu.state.memory.get(data_ptr + i, SIZE_BYTE) == expected[i]);
+        CHECK(cpu.bus.read(data_ptr + i, SIZE_BYTE) == expected[i]);
     }
 }

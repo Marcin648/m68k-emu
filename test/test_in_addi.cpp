@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,12 +9,12 @@ using namespace M68K;
 
 TEST_CASE("ADDI: addi.w #$0001, D0", "[instruction][addi]") {
     auto instruction = INSTRUCTION::Addi::create(0x0640); // addi.w #$0001, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x7FFF);
 
-    state.memory.set(0, DataSize::SIZE_WORD, 0x0640); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0x0001); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0x0640); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0x0001); // imm
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_WORD);
@@ -35,9 +35,9 @@ TEST_CASE("ADDI: addi.w #$0001, D0", "[instruction][addi]") {
 
 TEST_CASE("ADDI: addi.l #1, D0 (carry)", "[instruction][addi]") {
     auto instruction = INSTRUCTION::Addi::create(0x0680);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x0680);
-    state.memory.set(2, SIZE_LONG, 0x00000001);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x0680);
+    state.bus.write(2, SIZE_LONG, 0x00000001);
     state.registers.set(REG_D0, SIZE_LONG, 0xFFFFFFFF);
 
     instruction.get()->execute(state);

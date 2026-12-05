@@ -14,6 +14,11 @@ namespace M68K {
 
     public:
         InstructionDecoder();
+        
+        static const InstructionDecoder& shared() {
+            static const InstructionDecoder instance;
+            return instance;
+        }
 
         const INSTRUCTION::Instruction* decode(uint16_t opcode) const {
             return this->opcode_table[opcode].get();

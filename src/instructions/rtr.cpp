@@ -9,18 +9,18 @@ Rtr::Rtr(uint16_t opcode) : Instruction(opcode) {
     ;
 }
 
-void Rtr::execute(CPUState& cpu_state) const {
-    uint32_t ccr_data = cpu_state.stack_pop(SIZE_WORD);
-    cpu_state.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(ccr_data));
+void Rtr::execute(CPU& cpu) const {
+    uint32_t ccr_data = cpu.stack_pop(SIZE_WORD);
+    cpu.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(ccr_data));
 
-    uint32_t return_addr = cpu_state.stack_pop(SIZE_LONG);
-    cpu_state.registers.set(REG_PC, SIZE_LONG, return_addr);
+    uint32_t return_addr = cpu.stack_pop(SIZE_LONG);
+    cpu.registers.set(REG_PC, SIZE_LONG, return_addr);
 }
 
-std::string Rtr::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Rtr::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
     return "rtr";
 }
 

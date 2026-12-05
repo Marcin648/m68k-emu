@@ -19,22 +19,22 @@ Pea::Pea(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Pea::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Pea::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t addr = cpu_state.get_control_address(this->addr_mode, this->addr_reg, this->data_size);
-    cpu_state.stack_push(SIZE_LONG, addr);
+    uint32_t addr = cpu.get_control_address(this->addr_mode, this->addr_reg, this->data_size);
+    cpu.stack_push(SIZE_LONG, addr);
 }
 
-std::string Pea::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Pea::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "pea " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu_state);
+    output << "pea " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu);
     return output.str();
 }
 

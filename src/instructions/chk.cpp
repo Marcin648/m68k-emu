@@ -17,31 +17,31 @@ Chk::Chk(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Chk::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Chk::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    int16_t bound = static_cast<int16_t>(cpu_state.get_data(this->src_mode, this->src_reg, SIZE_WORD));
-    int16_t value = static_cast<int16_t>(cpu_state.registers.get(this->data_reg, SIZE_WORD));
+    int16_t bound = static_cast<int16_t>(cpu.get_data(this->src_mode, this->src_reg, SIZE_WORD));
+    int16_t value = static_cast<int16_t>(cpu.registers.get(this->data_reg, SIZE_WORD));
 
     if (value < 0) {
-        cpu_state.registers.set(SR_FLAG_NEGATIVE, true);
-        cpu_state.exception(VECTOR_CHK);
+        cpu.registers.set(SR_FLAG_NEGATIVE, true);
+        cpu.exception(VECTOR_CHK);
     } else if (value > bound) {
-        cpu_state.registers.set(SR_FLAG_NEGATIVE, false);
-        cpu_state.exception(VECTOR_CHK);
+        cpu.registers.set(SR_FLAG_NEGATIVE, false);
+        cpu.exception(VECTOR_CHK);
     }
 }
 
-std::string Chk::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Chk::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "chk" << DISASSEMBLER::size_suffix(SIZE_WORD)
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_WORD, cpu_state)
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_WORD, cpu)
            << ", " << DISASSEMBLER::reg(this->data_reg);
     return output.str();
 }

@@ -37,27 +37,27 @@ Clr::Clr(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Clr::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Clr::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, 0);
+    cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, 0);
 
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, false);
-    cpu_state.registers.set(SR_FLAG_ZERO, true);
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-    cpu_state.registers.set(SR_FLAG_CARRY, false);
+    cpu.registers.set(SR_FLAG_NEGATIVE, false);
+    cpu.registers.set(SR_FLAG_ZERO, true);
+    cpu.registers.set(SR_FLAG_OVERFLOW, false);
+    cpu.registers.set(SR_FLAG_CARRY, false);
 }
 
-std::string Clr::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Clr::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "clr" << DISASSEMBLER::size_suffix(this->data_size)
-           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

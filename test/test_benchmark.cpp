@@ -23,6 +23,7 @@ TEST_CASE("Program: benchmark", "[.][program][benchmark]") {
     BENCHMARK_ADVANCED("benchmark")(Catch::Benchmark::Chronometer meter) {
         std::vector<CPU> cpus(meter.runs());
         for (auto& cpu : cpus) {
+            cpu.bus.add<DEVICE::Memory>(0x000000, MEMORY_SIZE);
             cpu.load_elf(M68K_TEST_BINARY_DIR "/benchmark.elf");
         }
 
@@ -31,7 +32,7 @@ TEST_CASE("Program: benchmark", "[.][program][benchmark]") {
 
             n = 0;
             time_interval();
-            while (cpu.state.registers.get(REG_PC, SIZE_LONG) != 0x101A4) {
+            while (cpu.registers.get(REG_PC, SIZE_LONG) != 0x101A4) {
                 cpu.step();
                 n++;
             }

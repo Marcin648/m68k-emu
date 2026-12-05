@@ -46,40 +46,40 @@ Addq::Addq(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Addq::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Addq::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     uint32_t src_data = this->imm_data;
 
     if (this->dest_mode == ADDR_MODE_DIRECT_ADDR) { // always long, flags not affected
-        uint32_t addr_data = cpu_state.registers.get(this->dest_reg, SIZE_LONG);
-        cpu_state.registers.set(this->dest_reg, SIZE_LONG, addr_data + src_data);
+        uint32_t addr_data = cpu.registers.get(this->dest_reg, SIZE_LONG);
+        cpu.registers.set(this->dest_reg, SIZE_LONG, addr_data + src_data);
         return;
     }
 
-    uint32_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
+    uint32_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
     uint64_t result = static_cast<uint64_t>(dest_data) + src_data;
 
-    cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
+    cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
 
-    cpu_state.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_ZERO, IS_ZERO(result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, IS_OVERFLOW_ADD(src_data, dest_data, result, this->data_size));
-    cpu_state.registers.set(SR_FLAG_CARRY, IS_CARRY(result, this->data_size));
+    cpu.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, this->data_size));
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, this->data_size));
+    cpu.registers.set(SR_FLAG_ZERO, IS_ZERO(result, this->data_size));
+    cpu.registers.set(SR_FLAG_OVERFLOW, IS_OVERFLOW_ADD(src_data, dest_data, result, this->data_size));
+    cpu.registers.set(SR_FLAG_CARRY, IS_CARRY(result, this->data_size));
 }
 
-std::string Addq::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Addq::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "addq" << DISASSEMBLER::size_suffix(this->data_size)
            << " #$" << std::hex << (uint32_t)this->imm_data
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

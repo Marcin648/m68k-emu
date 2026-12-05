@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("SWAP: swap D1", "[instruction][swap]") {
     auto instruction = INSTRUCTION::Swap::create(0x4841);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D1, SIZE_LONG, 0x12345678);
     state.registers.set(SR_FLAG_OVERFLOW, true);
     state.registers.set(SR_FLAG_CARRY, true);
@@ -22,7 +22,7 @@ TEST_CASE("SWAP: swap D1", "[instruction][swap]") {
 
 TEST_CASE("SWAP: swap D1 (negative)", "[instruction][swap]") {
     auto instruction = INSTRUCTION::Swap::create(0x4841);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D1, SIZE_LONG, 0x00008000);
 
     instruction.get()->execute(state);
@@ -32,7 +32,7 @@ TEST_CASE("SWAP: swap D1 (negative)", "[instruction][swap]") {
 
 TEST_CASE("SWAP: swap D1 (zero)", "[instruction][swap]") {
     auto instruction = INSTRUCTION::Swap::create(0x4841);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D1, SIZE_LONG, 0x00000000);
 
     instruction.get()->execute(state);
@@ -41,6 +41,6 @@ TEST_CASE("SWAP: swap D1 (zero)", "[instruction][swap]") {
 }
 
 TEST_CASE("SWAP: disassembly", "[instruction][swap]") {
-    CPUState state = CPUState();
+    auto state = make_state();
     CHECK(INSTRUCTION::Swap::create(0x4841).get()->disassembly(state) == "swap d1");
 }

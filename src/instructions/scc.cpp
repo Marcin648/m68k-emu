@@ -20,28 +20,28 @@ Scc::Scc(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Scc::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Scc::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    bool cond_result = cpu_state.check_condition(this->condition);
+    bool cond_result = cpu.check_condition(this->condition);
     if (cond_result) {
-        cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, 0xFF);
+        cpu.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, 0xFF);
     } else {
-        cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, 0x00);
+        cpu.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, 0x00);
     }
 }
 
-std::string Scc::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Scc::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
 
     std::ostringstream output;
     output << "s" << DISASSEMBLER::condition_suffix(this->condition)
-           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu);
 
     return output.str();
 }

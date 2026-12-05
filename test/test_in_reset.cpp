@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("RESET: reset", "[instruction][reset]") {
     auto instruction = INSTRUCTION::Reset::create(0x4E70);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_PC, SIZE_LONG, 0x600);
 
     instruction.get()->execute(state);
@@ -22,6 +22,6 @@ TEST_CASE("RESET: privilege violation", "[instruction][reset]") {
 }
 
 TEST_CASE("RESET: disassembly", "[instruction][reset]") {
-    CPUState state = CPUState();
+    auto state = make_state();
     CHECK(INSTRUCTION::Reset::create(0x4E70).get()->disassembly(state) == "reset");
 }

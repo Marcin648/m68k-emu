@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("EXT: ext.w D1", "[instruction][ext]") {
     auto instruction = INSTRUCTION::Ext::create(0x4881); // ext.w D1
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D1, SIZE_BYTE, static_cast<int8_t>(-10));
     instruction.get()->execute(state);
@@ -20,7 +20,7 @@ TEST_CASE("EXT: ext.w D1", "[instruction][ext]") {
 
 TEST_CASE("EXT: ext.l D1", "[instruction][ext]") {
     auto instruction = INSTRUCTION::Ext::create(0x48c1); // ext.l D1
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D1, SIZE_WORD, static_cast<int16_t>(-10));
     instruction.get()->execute(state);
@@ -31,7 +31,7 @@ TEST_CASE("EXT: ext.l D1", "[instruction][ext]") {
 
 TEST_CASE("EXT: ext.l D1 (positive word)", "[instruction][ext]") {
     auto instruction = INSTRUCTION::Ext::create(0x48C1);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D1, SIZE_LONG, 0xAAAA0080);
 
     instruction.get()->execute(state);
@@ -41,7 +41,7 @@ TEST_CASE("EXT: ext.l D1 (positive word)", "[instruction][ext]") {
 
 TEST_CASE("EXT: ext.l D1 (negative word)", "[instruction][ext]") {
     auto instruction = INSTRUCTION::Ext::create(0x48C1);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D1, SIZE_LONG, 0x00008000);
 
     instruction.get()->execute(state);

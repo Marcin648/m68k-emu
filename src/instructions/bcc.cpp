@@ -18,10 +18,10 @@ Bcc::Bcc(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Bcc::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Bcc::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     int32_t displacement = 0;
 
@@ -31,11 +31,11 @@ void Bcc::execute(CPUState& cpu_state) const {
             break;
         }
         case SIZE_WORD: {
-            displacement = static_cast<int16_t>(cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
+            displacement = static_cast<int16_t>(cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
             break;
         }
         case SIZE_LONG: {
-            displacement = static_cast<int32_t>(cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
+            displacement = static_cast<int32_t>(cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
             break;
         }
     }
@@ -43,31 +43,31 @@ void Bcc::execute(CPUState& cpu_state) const {
     switch (this->condition) {
         case COND_TRUE: { // BRA
             pc += displacement;
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc);
             break;
         }
 
         case COND_FALSE: { // BSR
-            cpu_state.stack_push(SIZE_LONG, cpu_state.registers.get(REG_PC, SIZE_LONG));
+            cpu.stack_push(SIZE_LONG, cpu.registers.get(REG_PC, SIZE_LONG));
             pc += displacement;
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc);
             break;
         }
 
         default: { //Bcc
-            bool cond_result = cpu_state.check_condition(this->condition);
+            bool cond_result = cpu.check_condition(this->condition);
             if (cond_result) {
                 pc += displacement;
-                cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+                cpu.registers.set(REG_PC, SIZE_LONG, pc);
             }
         }
     }
 }
 
-std::string Bcc::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Bcc::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     int32_t displacement = 0;
     switch (this->data_size) {
@@ -76,11 +76,11 @@ std::string Bcc::disassembly(CPUState& cpu_state) const {
             break;
         }
         case SIZE_WORD: {
-            displacement = static_cast<int16_t>(cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
+            displacement = static_cast<int16_t>(cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
             break;
         }
         case SIZE_LONG: {
-            displacement = static_cast<int32_t>(cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
+            displacement = static_cast<int32_t>(cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, this->data_size));
             break;
         }
     }

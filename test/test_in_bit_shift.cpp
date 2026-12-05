@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("BitShift: lsl.b #1, D0", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE308); // lsl.b #1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0x12345681);
     instruction.get()->execute(state);
@@ -21,7 +21,7 @@ TEST_CASE("BitShift: lsl.b #1, D0", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: lsr.w #8, D1 (count 0 means 8)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE049); // lsr.w #8, D1
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D1, SIZE_LONG, 0x1111ABCD);
     instruction.get()->execute(state);
@@ -32,7 +32,7 @@ TEST_CASE("BitShift: lsr.w #8, D1 (count 0 means 8)", "[instruction][bit_shift]"
 
 TEST_CASE("BitShift: asr.b #2, D0", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE400); // asr.b #2, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0x00000082);
     instruction.get()->execute(state);
@@ -43,7 +43,7 @@ TEST_CASE("BitShift: asr.b #2, D0", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: asl.b #1, D0 (overflow)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE300); // asl.b #1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0x00000040);
     instruction.get()->execute(state);
@@ -54,7 +54,7 @@ TEST_CASE("BitShift: asl.b #1, D0 (overflow)", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: asl.l D1, D0", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE3A0); // asl.l D1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0x10000001);
     state.registers.set(REG_D1, SIZE_LONG, 4);
@@ -66,7 +66,7 @@ TEST_CASE("BitShift: asl.l D1, D0", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: rol.w #1, D0 (X not affected)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE358); // rol.w #1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0x00008001);
     instruction.get()->execute(state);
@@ -77,7 +77,7 @@ TEST_CASE("BitShift: rol.w #1, D0 (X not affected)", "[instruction][bit_shift]")
 
 TEST_CASE("BitShift: ror.l #4, D2", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE89A); // ror.l #4, D2
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(SR_FLAG_EXTEND, true);
     state.registers.set(REG_D2, SIZE_LONG, 0x12345678);
@@ -89,7 +89,7 @@ TEST_CASE("BitShift: ror.l #4, D2", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: roxl.b #1, D0 (X=1)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE310); // roxl.b #1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(SR_FLAG_EXTEND, true);
     state.registers.set(REG_D0, SIZE_LONG, 0x00000080);
@@ -101,7 +101,7 @@ TEST_CASE("BitShift: roxl.b #1, D0 (X=1)", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: roxr.w #1, D0 (uses X, not C)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE250); // roxr.w #1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(SR_FLAG_EXTEND, false);
     state.registers.set(SR_FLAG_CARRY, true);
@@ -114,7 +114,7 @@ TEST_CASE("BitShift: roxr.w #1, D0 (uses X, not C)", "[instruction][bit_shift]")
 
 TEST_CASE("BitShift: roxl.l D1, D0 (count 0, C = X)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE3B0); // roxl.l D1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(SR_FLAG_EXTEND, true);
     state.registers.set(REG_D0, SIZE_LONG, 0x00000005);
@@ -127,7 +127,7 @@ TEST_CASE("BitShift: roxl.l D1, D0 (count 0, C = X)", "[instruction][bit_shift]"
 
 TEST_CASE("BitShift: lsl.l D1, D0 (count 0)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE3A8); // lsl.l D1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(SR_FLAG_EXTEND, true);
     state.registers.set(SR_FLAG_CARRY, true);
@@ -141,7 +141,7 @@ TEST_CASE("BitShift: lsl.l D1, D0 (count 0)", "[instruction][bit_shift]") {
 
 TEST_CASE("BitShift: lsr.l D1, D0 (count modulo 64)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE2A8); // lsr.l D1, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_LONG, 0xFFFFFFFF);
     state.registers.set(REG_D1, SIZE_LONG, 96); // 96 % 64 = 32
@@ -153,27 +153,27 @@ TEST_CASE("BitShift: lsr.l D1, D0 (count modulo 64)", "[instruction][bit_shift]"
 
 TEST_CASE("BitShift: lsr.w (A0)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE2D0); // lsr.w (A0)
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_A0, SIZE_LONG, 0x2000);
-    state.memory.set(0x2000, SIZE_WORD, 0x8001);
+    state.bus.write(0x2000, SIZE_WORD, 0x8001);
     instruction.get()->execute(state);
 
-    CHECK(state.memory.get(0x2000, SIZE_WORD) == 0x4000);
+    CHECK(state.bus.read(0x2000, SIZE_WORD) == 0x4000);
     check_flags(state, true, false, false, false, true);
 }
 
 TEST_CASE("BitShift: asl.w 4(A0)", "[instruction][bit_shift]") {
     auto instruction = INSTRUCTION::BitShift::create(0xE1E8); // asl.w 4(A0)
-    CPUState state = CPUState();
+    auto state = make_state();
 
-    state.memory.set(0, SIZE_WORD, 0xE1E8); // opcode
-    state.memory.set(2, SIZE_WORD, 0x0004); // displacement
+    state.bus.write(0, SIZE_WORD, 0xE1E8); // opcode
+    state.bus.write(2, SIZE_WORD, 0x0004); // displacement
     state.registers.set(REG_A0, SIZE_LONG, 0x2000);
-    state.memory.set(0x2004, SIZE_WORD, 0x4000);
+    state.bus.write(0x2004, SIZE_WORD, 0x4000);
     instruction.get()->execute(state);
 
-    CHECK(state.memory.get(0x2004, SIZE_WORD) == 0x8000);
+    CHECK(state.bus.read(0x2004, SIZE_WORD) == 0x8000);
     CHECK(state.registers.get(REG_PC, SIZE_LONG) == 4);
     check_flags(state, false, true, false, true, false);
 }

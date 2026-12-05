@@ -17,27 +17,27 @@ Tas::Tas(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Tas::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Tas::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, SIZE_BYTE);
-    cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, dest_data | 0x80);
+    uint32_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, SIZE_BYTE);
+    cpu.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, dest_data | 0x80);
 
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(dest_data, SIZE_BYTE));
-    cpu_state.registers.set(SR_FLAG_ZERO, IS_ZERO(dest_data, SIZE_BYTE));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-    cpu_state.registers.set(SR_FLAG_CARRY, false);
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(dest_data, SIZE_BYTE));
+    cpu.registers.set(SR_FLAG_ZERO, IS_ZERO(dest_data, SIZE_BYTE));
+    cpu.registers.set(SR_FLAG_OVERFLOW, false);
+    cpu.registers.set(SR_FLAG_CARRY, false);
 }
 
-std::string Tas::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Tas::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "tas " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu_state);
+    output << "tas " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu);
     return output.str();
 }
 

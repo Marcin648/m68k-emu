@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("NEG: neg.l D0", "[instruction][neg]") {
     auto instruction = INSTRUCTION::Neg::create(0x4480);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000001);
 
     instruction.get()->execute(state);
@@ -19,7 +19,7 @@ TEST_CASE("NEG: neg.l D0", "[instruction][neg]") {
 
 TEST_CASE("NEG: neg.b D0 (overflow)", "[instruction][neg]") {
     auto instruction = INSTRUCTION::Neg::create(0x4400);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000080);
 
     instruction.get()->execute(state);
@@ -29,7 +29,7 @@ TEST_CASE("NEG: neg.b D0 (overflow)", "[instruction][neg]") {
 
 TEST_CASE("NEG: neg.w D0 (zero)", "[instruction][neg]") {
     auto instruction = INSTRUCTION::Neg::create(0x4440);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0x00000000);
 
     instruction.get()->execute(state);

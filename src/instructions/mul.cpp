@@ -25,13 +25,13 @@ Mul::Mul(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Mul::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Mul::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint16_t src_data = cpu_state.get_data(this->src_mode, this->src_reg, this->data_size);
-    uint16_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
+    uint16_t src_data = cpu.get_data(this->src_mode, this->src_reg, this->data_size);
+    uint16_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
     uint32_t result;
 
     if (this->is_signed) {
@@ -40,23 +40,23 @@ void Mul::execute(CPUState& cpu_state) const {
         result = static_cast<uint32_t>(src_data) * static_cast<uint32_t>(dest_data);
     }
 
-    cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_LONG, result);
+    cpu.set_data(this->dest_mode, this->dest_reg, SIZE_LONG, result);
 
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, SIZE_LONG));
-    cpu_state.registers.set(SR_FLAG_ZERO, IS_ZERO(result, SIZE_LONG));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-    cpu_state.registers.set(SR_FLAG_CARRY, false);
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(result, SIZE_LONG));
+    cpu.registers.set(SR_FLAG_ZERO, IS_ZERO(result, SIZE_LONG));
+    cpu.registers.set(SR_FLAG_OVERFLOW, false);
+    cpu.registers.set(SR_FLAG_CARRY, false);
 }
 
-std::string Mul::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Mul::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << (this->is_signed ? "muls" : "mulu") << DISASSEMBLER::size_suffix(this->data_size)
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu_state)
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu)
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

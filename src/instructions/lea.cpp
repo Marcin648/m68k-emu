@@ -20,23 +20,23 @@ Lea::Lea(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Lea::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Lea::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t src_data = cpu_state.get_control_address(this->src_mode, this->src_reg, this->data_size);
-    cpu_state.set_data(ADDR_MODE_DIRECT_ADDR, this->addr_reg, this->data_size, src_data);
+    uint32_t src_data = cpu.get_control_address(this->src_mode, this->src_reg, this->data_size);
+    cpu.set_data(ADDR_MODE_DIRECT_ADDR, this->addr_reg, this->data_size, src_data);
 }
 
-std::string Lea::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Lea::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "lea " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu_state)
-           << ", " << DISASSEMBLER::effective_address(ADDR_MODE_DIRECT_ADDR, this->addr_reg, this->data_size, cpu_state);
+    output << "lea " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu)
+           << ", " << DISASSEMBLER::effective_address(ADDR_MODE_DIRECT_ADDR, this->addr_reg, this->data_size, cpu);
 
     return output.str();
 }

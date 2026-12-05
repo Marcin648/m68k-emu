@@ -36,26 +36,26 @@ Tst::Tst(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Tst::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Tst::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t ea_data = cpu_state.get_data(this->ea_mode, this->ea_reg, this->data_size);
+    uint32_t ea_data = cpu.get_data(this->ea_mode, this->ea_reg, this->data_size);
 
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(ea_data, this->data_size));
-    cpu_state.registers.set(SR_FLAG_ZERO, IS_ZERO(ea_data, this->data_size));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-    cpu_state.registers.set(SR_FLAG_CARRY, false);
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(ea_data, this->data_size));
+    cpu.registers.set(SR_FLAG_ZERO, IS_ZERO(ea_data, this->data_size));
+    cpu.registers.set(SR_FLAG_OVERFLOW, false);
+    cpu.registers.set(SR_FLAG_CARRY, false);
 }
 
-std::string Tst::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Tst::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "tst " << DISASSEMBLER::effective_address(this->ea_mode, this->ea_reg, this->data_size, cpu_state);
+    output << "tst " << DISASSEMBLER::effective_address(this->ea_mode, this->ea_reg, this->data_size, cpu);
     return output.str();
 }
 

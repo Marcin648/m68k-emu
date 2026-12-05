@@ -33,30 +33,30 @@ Adda::Adda(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Adda::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Adda::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t src_data = cpu_state.get_data(this->src_mode, this->src_reg, this->data_size);
+    uint32_t src_data = cpu.get_data(this->src_mode, this->src_reg, this->data_size);
     if (this->data_size == SIZE_WORD) {
         src_data = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(src_data)));
     }
-    uint32_t dest_data = cpu_state.registers.get(this->dest_reg, SIZE_LONG);
+    uint32_t dest_data = cpu.registers.get(this->dest_reg, SIZE_LONG);
     uint32_t result = dest_data + src_data;
 
-    cpu_state.registers.set(this->dest_reg, SIZE_LONG, result);
+    cpu.registers.set(this->dest_reg, SIZE_LONG, result);
 }
 
-std::string Adda::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Adda::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "adda" << DISASSEMBLER::size_suffix(this->data_size)
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu_state)
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, this->data_size, cpu)
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

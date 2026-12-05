@@ -3,20 +3,20 @@
 using namespace M68K;
 using namespace INSTRUCTION;
 
-void Reset::execute(CPUState& cpu_state) const {
-    if (!cpu_state.require_supervisor()) {
+void Reset::execute(CPU& cpu) const {
+    if (!cpu.require_supervisor()) {
         return;
     }
 
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 }
 
-std::string Reset::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Reset::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
     return "reset";
 }
 

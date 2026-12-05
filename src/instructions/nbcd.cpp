@@ -17,32 +17,32 @@ Nbcd::Nbcd(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Nbcd::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Nbcd::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t extend_data = cpu_state.registers.get(SR_FLAG_EXTEND) ? 1 : 0;
-    uint32_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, SIZE_BYTE);
+    uint32_t extend_data = cpu.registers.get(SR_FLAG_EXTEND) ? 1 : 0;
+    uint32_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, SIZE_BYTE);
     uint32_t result = BCD_SUB(dest_data, 0, extend_data);
 
-    cpu_state.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, result);
+    cpu.set_data(this->dest_mode, this->dest_reg, SIZE_BYTE, result);
 
     if (!IS_ZERO(result, SIZE_BYTE)) { // change only if non zero
-        cpu_state.registers.set(SR_FLAG_ZERO, false);
+        cpu.registers.set(SR_FLAG_ZERO, false);
     }
 
-    cpu_state.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, SIZE_BYTE));
-    cpu_state.registers.set(SR_FLAG_CARRY, IS_CARRY(result, SIZE_BYTE));
+    cpu.registers.set(SR_FLAG_EXTEND, IS_CARRY(result, SIZE_BYTE));
+    cpu.registers.set(SR_FLAG_CARRY, IS_CARRY(result, SIZE_BYTE));
 }
 
-std::string Nbcd::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Nbcd::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "nbcd " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu_state);
+    output << "nbcd " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, SIZE_BYTE, cpu);
     return output.str();
 }
 

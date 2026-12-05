@@ -14,29 +14,29 @@ Moveq::Moveq(uint16_t opcode) : Instruction(opcode) {
     this->data_size = SIZE_LONG;
 }
 
-void Moveq::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Moveq::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     uint32_t data = static_cast<uint32_t>(static_cast<int32_t>(this->imm_data));
-    cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, data);
+    cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, data);
 
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(data, this->data_size));
-    cpu_state.registers.set(SR_FLAG_ZERO, data == 0);
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, false);
-    cpu_state.registers.set(SR_FLAG_CARRY, false);
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(data, this->data_size));
+    cpu.registers.set(SR_FLAG_ZERO, data == 0);
+    cpu.registers.set(SR_FLAG_OVERFLOW, false);
+    cpu.registers.set(SR_FLAG_CARRY, false);
 }
 
-std::string Moveq::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Moveq::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "moveq"
            << " #$" << std::hex << (uint32_t)(uint8_t)this->imm_data
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

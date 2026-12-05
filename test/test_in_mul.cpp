@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,11 +9,11 @@ using namespace M68K;
 
 TEST_CASE("MUL: mulu #$0002, D0", "[instruction][mul]") {
     auto instruction = INSTRUCTION::Mul::create(0xC0FC); // mulu #$0002, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x1000);
-    state.memory.set(0, DataSize::SIZE_WORD, 0xC0FC); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0x0002); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0xC0FC); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0x0002); // imm
 
     instruction.get()->execute(state);
     uint32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_WORD);
@@ -34,11 +34,11 @@ TEST_CASE("MUL: mulu #$0002, D0", "[instruction][mul]") {
 
 TEST_CASE("MUL: muls #$FFFE, D0", "[instruction][mul]") {
     auto instruction = INSTRUCTION::Mul::create(0xC1FC); // muls #$FFFE, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, DataSize::SIZE_LONG, 0x1000);
-    state.memory.set(0, DataSize::SIZE_WORD, 0xC1FC); // opcode
-    state.memory.set(2, DataSize::SIZE_WORD, 0xFFFE); // imm
+    state.bus.write(0, DataSize::SIZE_WORD, 0xC1FC); // opcode
+    state.bus.write(2, DataSize::SIZE_WORD, 0xFFFE); // imm
 
     instruction.get()->execute(state);
     int32_t return_data = state.registers.get(REG_D0, DataSize::SIZE_LONG);
@@ -59,9 +59,9 @@ TEST_CASE("MUL: muls #$FFFE, D0", "[instruction][mul]") {
 
 TEST_CASE("MUL: mulu #$FFFF, D0", "[instruction][mul]") {
     auto instruction = INSTRUCTION::Mul::create(0xC0FC);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0xC0FC);
-    state.memory.set(2, SIZE_WORD, 0xFFFF);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0xC0FC);
+    state.bus.write(2, SIZE_WORD, 0xFFFF);
     state.registers.set(REG_D0, SIZE_LONG, 0x0000FFFF);
 
     instruction.get()->execute(state);

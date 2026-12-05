@@ -18,22 +18,22 @@ Jmp::Jmp(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void Jmp::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Jmp::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t dest_addr = cpu_state.get_control_address(this->dest_mode, this->dest_reg, this->data_size);
-    cpu_state.registers.set(REG_PC, SIZE_LONG, dest_addr);
+    uint32_t dest_addr = cpu.get_control_address(this->dest_mode, this->dest_reg, this->data_size);
+    cpu.registers.set(REG_PC, SIZE_LONG, dest_addr);
 }
 
-std::string Jmp::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Jmp::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "jmp " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+    output << "jmp " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
     return output.str();
 }
 

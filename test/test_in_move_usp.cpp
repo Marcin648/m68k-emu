@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("MOVE USP: move.l A0, usp", "[instruction][move_usp]") {
     auto instruction = INSTRUCTION::MoveUsp::create(0x4E60);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_A7, SIZE_LONG, 0x1000);
     state.registers.set(REG_A0, SIZE_LONG, 0x3000);
 
@@ -21,7 +21,7 @@ TEST_CASE("MOVE USP: move.l A0, usp", "[instruction][move_usp]") {
 
 TEST_CASE("MOVE USP: move.l usp, A1", "[instruction][move_usp]") {
     auto instruction = INSTRUCTION::MoveUsp::create(0x4E69);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set_usp(0x5000);
 
     instruction.get()->execute(state);
@@ -35,7 +35,7 @@ TEST_CASE("MOVE USP: privilege violation", "[instruction][move_usp]") {
 }
 
 TEST_CASE("MOVE USP: disassembly", "[instruction][move_usp]") {
-    CPUState state = CPUState();
+    auto state = make_state();
     CHECK(INSTRUCTION::MoveUsp::create(0x4E60).get()->disassembly(state) == "move.l a0, usp");
     CHECK(INSTRUCTION::MoveUsp::create(0x4E69).get()->disassembly(state) == "move.l usp, a1");
 }

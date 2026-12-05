@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -9,7 +9,7 @@ using namespace M68K;
 
 TEST_CASE("ADDQ: addq #7, D0", "[instruction][addq]") {
     auto instruction = INSTRUCTION::Addq::create(0x5E40); // addq #7, D0
-    CPUState state = CPUState();
+    auto state = make_state();
 
     state.registers.set(REG_D0, SIZE_WORD, 100);
 
@@ -32,7 +32,7 @@ TEST_CASE("ADDQ: addq #7, D0", "[instruction][addq]") {
 
 TEST_CASE("ADDQ: addq.l #1, D0 (carry)", "[instruction][addq]") {
     auto instruction = INSTRUCTION::Addq::create(0x5280);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_D0, SIZE_LONG, 0xFFFFFFFF);
 
     instruction.get()->execute(state);
@@ -42,7 +42,7 @@ TEST_CASE("ADDQ: addq.l #1, D0 (carry)", "[instruction][addq]") {
 
 TEST_CASE("ADDQ: addq.w #1, A0 (full 32-bit, no flags)", "[instruction][addq]") {
     auto instruction = INSTRUCTION::Addq::create(0x5248);
-    CPUState state = CPUState();
+    auto state = make_state();
     state.registers.set(REG_A0, SIZE_LONG, 0x0000FFFF);
 
     instruction.get()->execute(state);

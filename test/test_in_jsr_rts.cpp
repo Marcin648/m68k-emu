@@ -1,14 +1,15 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "test_helpers.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 
 using namespace M68K;
 
 TEST_CASE("JSR/RTS: jsr (A0) then rts", "[instruction][jsr][rts]") {
     uint32_t return_data;
-    CPUState state = CPUState();
+    auto state = make_state();
 
     SECTION("jsr (A0)") {
         auto instruction_jsr = INSTRUCTION::Jsr::create(0x4E90); // jsr (A0)

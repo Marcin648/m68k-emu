@@ -17,35 +17,35 @@ Movep::Movep(uint16_t opcode) : Instruction(opcode) {
     this->to_memory = direction_part;
 }
 
-void Movep::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Movep::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t addr = cpu_state.get_control_address(ADDR_MODE_INDIRECT_DISPLACEMENT, this->addr_reg, this->data_size);
+    uint32_t addr = cpu.get_control_address(ADDR_MODE_INDIRECT_DISPLACEMENT, this->addr_reg, this->data_size);
 
     if (this->to_memory) {
-        uint32_t data = cpu_state.registers.get(this->data_reg, this->data_size);
+        uint32_t data = cpu.registers.get(this->data_reg, this->data_size);
         for (int i = this->data_size - 1; i >= 0; i--) {
-            cpu_state.memory.set(addr, SIZE_BYTE, data >> (i * 8));
+            cpu.write(addr, SIZE_BYTE, data >> (i * 8));
             addr += 2;
         }
     } else {
         uint32_t data = 0;
         for (int i = 0; i < this->data_size; i++) {
-            data = (data << 8) | cpu_state.memory.get(addr, SIZE_BYTE);
+            data = (data << 8) | cpu.read(addr, SIZE_BYTE);
             addr += 2;
         }
-        cpu_state.registers.set(this->data_reg, this->data_size, data);
+        cpu.registers.set(this->data_reg, this->data_size, data);
     }
 }
 
-std::string Movep::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Movep::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    std::string addr_str = DISASSEMBLER::effective_address(ADDR_MODE_INDIRECT_DISPLACEMENT, this->addr_reg, this->data_size, cpu_state);
+    std::string addr_str = DISASSEMBLER::effective_address(ADDR_MODE_INDIRECT_DISPLACEMENT, this->addr_reg, this->data_size, cpu);
 
     std::ostringstream output;
     output << "movep" << DISASSEMBLER::size_suffix(this->data_size) << " ";

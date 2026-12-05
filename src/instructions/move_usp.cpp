@@ -8,26 +8,26 @@ MoveUsp::MoveUsp(uint16_t opcode) : Instruction(opcode) {
     this->to_addr_reg = (opcode >> 3) & 0x1;
 }
 
-void MoveUsp::execute(CPUState& cpu_state) const {
-    if (!cpu_state.require_supervisor()) {
+void MoveUsp::execute(CPU& cpu) const {
+    if (!cpu.require_supervisor()) {
         return;
     }
 
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     if (this->to_addr_reg) {
-        cpu_state.registers.set(this->addr_reg, SIZE_LONG, cpu_state.registers.get_usp());
+        cpu.registers.set(this->addr_reg, SIZE_LONG, cpu.registers.get_usp());
     } else {
-        cpu_state.registers.set_usp(cpu_state.registers.get(this->addr_reg, SIZE_LONG));
+        cpu.registers.set_usp(cpu.registers.get(this->addr_reg, SIZE_LONG));
     }
 }
 
-std::string MoveUsp::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string MoveUsp::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "move" << DISASSEMBLER::size_suffix(SIZE_LONG) << " ";

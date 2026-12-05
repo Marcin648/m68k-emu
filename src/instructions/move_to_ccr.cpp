@@ -18,31 +18,31 @@ MoveToCCR::MoveToCCR(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void MoveToCCR::execute(CPUState& cpu_state) const {
-    if (this->is_sr && !cpu_state.require_supervisor()) {
+void MoveToCCR::execute(CPU& cpu) const {
+    if (this->is_sr && !cpu.require_supervisor()) {
         return;
     }
 
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t src_data = cpu_state.get_data(this->src_mode, this->src_reg, SIZE_WORD);
+    uint32_t src_data = cpu.get_data(this->src_mode, this->src_reg, SIZE_WORD);
     if (this->is_sr) {
-        cpu_state.registers.set(REG_SR, SIZE_WORD, src_data);
+        cpu.registers.set(REG_SR, SIZE_WORD, src_data);
     } else {
-        cpu_state.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(src_data));
+        cpu.registers.set(REG_SR, SIZE_BYTE, MASK_CCR(src_data));
     }
 }
 
-std::string MoveToCCR::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string MoveToCCR::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << "move" << DISASSEMBLER::size_suffix(SIZE_WORD)
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_WORD, cpu_state)
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_WORD, cpu)
            << (this->is_sr ? ", sr" : ", ccr");
 
     return output.str();

@@ -48,22 +48,22 @@ BitManip::BitManip(uint16_t opcode) : Instruction(opcode) {
     }
 }
 
-void BitManip::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void BitManip::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     // bit number is a byte (immediate is stored in a word extension)
-    uint32_t shift = cpu_state.get_data(this->src_mode, this->src_reg, SIZE_BYTE) % this->data_bits_modulo;
+    uint32_t shift = cpu.get_data(this->src_mode, this->src_reg, SIZE_BYTE) % this->data_bits_modulo;
     uint32_t bit_mask = 1u << shift;
 
     if (this->instruction_type == InstructionType::BTST) {
-        uint32_t dest_data = cpu_state.get_data(this->dest_mode, this->dest_reg, this->data_size);
-        cpu_state.registers.set(SR_FLAG_ZERO, !(dest_data & bit_mask));
+        uint32_t dest_data = cpu.get_data(this->dest_mode, this->dest_reg, this->data_size);
+        cpu.registers.set(SR_FLAG_ZERO, !(dest_data & bit_mask));
         return;
     }
 
-    uint32_t dest_data = cpu_state.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
+    uint32_t dest_data = cpu.get_data_silent(this->dest_mode, this->dest_reg, this->data_size);
     uint32_t result = dest_data;
 
     switch (this->instruction_type) {
@@ -72,19 +72,19 @@ void BitManip::execute(CPUState& cpu_state) const {
         case InstructionType::BSET: result |= bit_mask; break;
         case InstructionType::BTST: break;
     }
-    cpu_state.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
-    cpu_state.registers.set(SR_FLAG_ZERO, !(dest_data & bit_mask));
+    cpu.set_data(this->dest_mode, this->dest_reg, this->data_size, result);
+    cpu.registers.set(SR_FLAG_ZERO, !(dest_data & bit_mask));
 }
 
-std::string BitManip::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string BitManip::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
     output << this->instruction_str
-           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_BYTE, cpu_state)
-           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu_state);
+           << " " << DISASSEMBLER::effective_address(this->src_mode, this->src_reg, SIZE_BYTE, cpu)
+           << ", " << DISASSEMBLER::effective_address(this->dest_mode, this->dest_reg, this->data_size, cpu);
 
     return output.str();
 }

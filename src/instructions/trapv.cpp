@@ -3,20 +3,20 @@
 using namespace M68K;
 using namespace INSTRUCTION;
 
-void Trapv::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void Trapv::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    if (cpu_state.registers.get(SR_FLAG_OVERFLOW)) {
-        cpu_state.exception(VECTOR_TRAPV);
+    if (cpu.registers.get(SR_FLAG_OVERFLOW)) {
+        cpu.exception(VECTOR_TRAPV);
     }
 }
 
-std::string Trapv::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Trapv::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
     return "trapv";
 }
 

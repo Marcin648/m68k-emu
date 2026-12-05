@@ -60,7 +60,7 @@ std::string_view DISASSEMBLER::condition_suffix(Condition cond) {
     return "";
 }
 
-std::string DISASSEMBLER::effective_address(AddressingMode mode, RegisterType reg, DataSize size, CPUState& cpu_state) {
+std::string DISASSEMBLER::effective_address(AddressingMode mode, RegisterType reg, DataSize size, CPU& cpu) {
     std::ostringstream output_stream;
     switch (mode) {
         case ADDR_MODE_DIRECT_ADDR:
@@ -81,64 +81,64 @@ std::string DISASSEMBLER::effective_address(AddressingMode mode, RegisterType re
             break;
         }
         case ADDR_MODE_INDIRECT_DISPLACEMENT: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            int16_t offset = cpu_state.memory.get(pc, SIZE_WORD);
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            int16_t offset = cpu.bus.read(pc, SIZE_WORD);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
 
             output_stream << "($" << std::hex << offset << "," << DISASSEMBLER::reg(reg) << ")";
             break;
         }
         case ADDR_MODE_INDIRECT_INDEX: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            uint16_t ext_word = cpu_state.memory.get(pc, SIZE_WORD);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            uint16_t ext_word = cpu.bus.read(pc, SIZE_WORD);
             RegisterType ext_reg = INSTRUCTION::Instruction::get_register_type((ext_word & 0x8000), (ext_word >> 12) & 0x7);
             int8_t ext_offset = ext_word & 0xFF;
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
             output_stream << "($" << std::hex << static_cast<int16_t>(ext_offset) << "," << DISASSEMBLER::reg(reg) << "," << DISASSEMBLER::reg(ext_reg) << ")";
             break;
         }
         case ADDR_MODE_PC_DISPLACEMENT: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            int16_t offset = cpu_state.memory.get(pc, SIZE_WORD);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            int16_t offset = cpu.bus.read(pc, SIZE_WORD);
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
             output_stream << "($" << std::hex << (offset + 2) << "," << DISASSEMBLER::reg(REG_PC) << ")";
             break;
         }
         case ADDR_MODE_PC_INDEX: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            uint16_t ext_word = cpu_state.memory.get(pc, SIZE_WORD);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            uint16_t ext_word = cpu.bus.read(pc, SIZE_WORD);
             RegisterType ext_reg = INSTRUCTION::Instruction::get_register_type((ext_word & 0x8000), (ext_word >> 12) & 0x7);
             int8_t ext_offset = ext_word & 0xFF;
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
             output_stream << "($" << std::hex << (static_cast<int16_t>(ext_offset) + 2) << "," << DISASSEMBLER::reg(REG_PC) << "," << DISASSEMBLER::reg(ext_reg) << ")";
             break;
         }
         case ADDR_MODE_ABS_WORD: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            uint32_t addr = cpu_state.memory.get(pc, SIZE_WORD);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            uint32_t addr = cpu.bus.read(pc, SIZE_WORD);
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_WORD);
             output_stream << "($" << std::hex << addr << ").w";
             break;
         }
         case ADDR_MODE_ABS_LONG: {
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            uint32_t addr = cpu_state.memory.get(pc, SIZE_LONG);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            uint32_t addr = cpu.bus.read(pc, SIZE_LONG);
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + SIZE_LONG);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + SIZE_LONG);
             output_stream << "($" << std::hex << addr << ").l";
             break;
         }
         case ADDR_MODE_IMMEDIATE: {
             DataSize memory_size = (size == SIZE_LONG ? SIZE_LONG : SIZE_WORD);
-            uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
-            uint32_t value = cpu_state.memory.get(pc, memory_size);
+            uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
+            uint32_t value = cpu.bus.read(pc, memory_size);
             uint32_t data = (size == SIZE_BYTE ? MASK_8(value) : value);
 
-            cpu_state.registers.set(REG_PC, SIZE_LONG, pc + memory_size);
+            cpu.registers.set(REG_PC, SIZE_LONG, pc + memory_size);
             output_stream << "#$" << std::hex << data;
             break;
         }

@@ -1,7 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "m68k.hpp"
-#include "memory.hpp"
+#include "bus.hpp"
 #include "helpers.hpp"
 #include "test_helpers.hpp"
 
@@ -10,11 +10,11 @@ using namespace M68K;
 TEST_CASE("MOVEM: movem.l d0/d1/a0, -(a7) then movem.l (a7)+, d0/d1/a0", "[instruction][movem]") {
     auto instruction_push = INSTRUCTION::Movem::create(0x48E7);
     auto instruction_pop = INSTRUCTION::Movem::create(0x4CDF);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x48E7);
-    state.memory.set(2, SIZE_WORD, 0xC080);
-    state.memory.set(4, SIZE_WORD, 0x4CDF);
-    state.memory.set(6, SIZE_WORD, 0x0103);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x48E7);
+    state.bus.write(2, SIZE_WORD, 0xC080);
+    state.bus.write(4, SIZE_WORD, 0x4CDF);
+    state.bus.write(6, SIZE_WORD, 0x0103);
     state.registers.set(REG_A7, SIZE_LONG, 0x1000);
     state.registers.set(REG_D0, SIZE_LONG, 0x11111111);
     state.registers.set(REG_D1, SIZE_LONG, 0x22222222);
@@ -23,9 +23,9 @@ TEST_CASE("MOVEM: movem.l d0/d1/a0, -(a7) then movem.l (a7)+, d0/d1/a0", "[instr
     instruction_push.get()->execute(state);
     CHECK(state.registers.get(REG_PC, SIZE_LONG) == 4);
     CHECK(state.registers.get(REG_A7, SIZE_LONG) == 0x0FF4);
-    CHECK(state.memory.get(0x0FF4, SIZE_LONG) == 0x11111111);
-    CHECK(state.memory.get(0x0FF8, SIZE_LONG) == 0x22222222);
-    CHECK(state.memory.get(0x0FFC, SIZE_LONG) == 0x33333333);
+    CHECK(state.bus.read(0x0FF4, SIZE_LONG) == 0x11111111);
+    CHECK(state.bus.read(0x0FF8, SIZE_LONG) == 0x22222222);
+    CHECK(state.bus.read(0x0FFC, SIZE_LONG) == 0x33333333);
 
     state.registers.set(REG_D0, SIZE_LONG, 0);
     state.registers.set(REG_D1, SIZE_LONG, 0);
@@ -41,11 +41,11 @@ TEST_CASE("MOVEM: movem.l d0/d1/a0, -(a7) then movem.l (a7)+, d0/d1/a0", "[instr
 
 TEST_CASE("MOVEM: movem.w (a0), d0/a1 (sign extend)", "[instruction][movem]") {
     auto instruction = INSTRUCTION::Movem::create(0x4C90);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x4C90);
-    state.memory.set(2, SIZE_WORD, 0x0201);
-    state.memory.set(0x2000, SIZE_WORD, 0x8000);
-    state.memory.set(0x2002, SIZE_WORD, 0x1234);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x4C90);
+    state.bus.write(2, SIZE_WORD, 0x0201);
+    state.bus.write(0x2000, SIZE_WORD, 0x8000);
+    state.bus.write(0x2002, SIZE_WORD, 0x1234);
     state.registers.set(REG_A0, SIZE_LONG, 0x2000);
     state.registers.set(REG_D0, SIZE_LONG, 0xAAAAAAAA);
     state.registers.set(REG_A1, SIZE_LONG, 0xAAAAAAAA);
@@ -58,29 +58,29 @@ TEST_CASE("MOVEM: movem.w (a0), d0/a1 (sign extend)", "[instruction][movem]") {
 
 TEST_CASE("MOVEM: movem.w d0/d1, (a0)", "[instruction][movem]") {
     auto instruction = INSTRUCTION::Movem::create(0x4890);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x4890);
-    state.memory.set(2, SIZE_WORD, 0x0003);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x4890);
+    state.bus.write(2, SIZE_WORD, 0x0003);
     state.registers.set(REG_A0, SIZE_LONG, 0x2000);
     state.registers.set(REG_D0, SIZE_LONG, 0xAAAA1111);
     state.registers.set(REG_D1, SIZE_LONG, 0xBBBB2222);
 
     instruction.get()->execute(state);
-    CHECK(state.memory.get(0x2000, SIZE_WORD) == 0x1111);
-    CHECK(state.memory.get(0x2002, SIZE_WORD) == 0x2222);
+    CHECK(state.bus.read(0x2000, SIZE_WORD) == 0x1111);
+    CHECK(state.bus.read(0x2002, SIZE_WORD) == 0x2222);
     CHECK(state.registers.get(REG_A0, SIZE_LONG) == 0x2000);
 }
 
 TEST_CASE("MOVEM: movem.l d0, ($3000).w", "[instruction][movem]") {
     auto instruction = INSTRUCTION::Movem::create(0x48F8);
-    CPUState state = CPUState();
-    state.memory.set(0, SIZE_WORD, 0x48F8);
-    state.memory.set(2, SIZE_WORD, 0x0001);
-    state.memory.set(4, SIZE_WORD, 0x3000);
+    auto state = make_state();
+    state.bus.write(0, SIZE_WORD, 0x48F8);
+    state.bus.write(2, SIZE_WORD, 0x0001);
+    state.bus.write(4, SIZE_WORD, 0x3000);
     state.registers.set(REG_D0, SIZE_LONG, 0x12345678);
 
     instruction.get()->execute(state);
-    CHECK(state.memory.get(0x3000, SIZE_LONG) == 0x12345678);
+    CHECK(state.bus.read(0x3000, SIZE_LONG) == 0x12345678);
     CHECK(state.registers.get(REG_PC, SIZE_LONG) == 6);
 }
 
@@ -91,11 +91,11 @@ TEST_CASE("MOVEM: validity and disassembly", "[instruction][movem]") {
     CHECK(INSTRUCTION::Movem::create(0x4CC0).get()->is_valid == false); // movem.l D0, <list>
     CHECK(INSTRUCTION::Movem::create(0x4CFA).get()->is_valid == true); // movem.l d16(PC), <list>
 
-    CPUState state = CPUState();
-    state.memory.set(2, SIZE_WORD, 0xC080);
+    auto state = make_state();
+    state.bus.write(2, SIZE_WORD, 0xC080);
     CHECK(INSTRUCTION::Movem::create(0x48E7).get()->disassembly(state) == "movem.l d0/d1/a0, -(a7)");
 
     state.registers.set(REG_PC, SIZE_LONG, 0);
-    state.memory.set(2, SIZE_WORD, 0x0103);
+    state.bus.write(2, SIZE_WORD, 0x0103);
     CHECK(INSTRUCTION::Movem::create(0x4CDF).get()->disassembly(state) == "movem.l (a7)+, d0/d1/a0");
 }

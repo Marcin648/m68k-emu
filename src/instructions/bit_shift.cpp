@@ -70,20 +70,20 @@ BitShift::BitShift(uint16_t opcode) : Instruction(opcode) {
     this->instruction_str += (this->direction_left ? "l" : "r");
 }
 
-void BitShift::execute(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+void BitShift::execute(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     uint32_t shift = this->imm_shift;
     if (!this->is_imm) {
-        shift = cpu_state.get_data(ADDR_MODE_DIRECT_DATA, this->shift_reg, SIZE_LONG) % 64;
+        shift = cpu.get_data(ADDR_MODE_DIRECT_DATA, this->shift_reg, SIZE_LONG) % 64;
     }
 
-    uint32_t data = cpu_state.get_data_silent(this->addr_mode, this->addr_reg, this->data_size);
+    uint32_t data = cpu.get_data_silent(this->addr_mode, this->addr_reg, this->data_size);
     const uint32_t msb_mask = 1u << (this->data_size * 8 - 1);
 
-    bool extend = cpu_state.registers.get(SR_FLAG_EXTEND);
+    bool extend = cpu.registers.get(SR_FLAG_EXTEND);
     bool carry = false;
     bool overflow = false;
 
@@ -127,31 +127,31 @@ void BitShift::execute(CPUState& cpu_state) const {
         carry = extend;
     }
 
-    cpu_state.set_data(this->addr_mode, this->addr_reg, this->data_size, data);
+    cpu.set_data(this->addr_mode, this->addr_reg, this->data_size, data);
 
-    cpu_state.registers.set(SR_FLAG_EXTEND, extend);
-    cpu_state.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(data, this->data_size));
-    cpu_state.registers.set(SR_FLAG_ZERO, IS_ZERO(data, this->data_size));
-    cpu_state.registers.set(SR_FLAG_OVERFLOW, overflow);
-    cpu_state.registers.set(SR_FLAG_CARRY, carry);
+    cpu.registers.set(SR_FLAG_EXTEND, extend);
+    cpu.registers.set(SR_FLAG_NEGATIVE, IS_NEGATIVE(data, this->data_size));
+    cpu.registers.set(SR_FLAG_ZERO, IS_ZERO(data, this->data_size));
+    cpu.registers.set(SR_FLAG_OVERFLOW, overflow);
+    cpu.registers.set(SR_FLAG_CARRY, carry);
 }
 
-std::string BitShift::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string BitShift::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
 
     output << this->instruction_str << DISASSEMBLER::size_suffix(this->data_size) << " ";
     if (this->is_memory) {
-        output << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu_state);
+        output << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu);
     } else if (this->is_imm) {
         output << "#$" << std::hex << static_cast<uint32_t>(this->imm_shift);
-        output << ", " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu_state);
+        output << ", " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu);
     } else {
-        output << DISASSEMBLER::effective_address(ADDR_MODE_DIRECT_DATA, this->shift_reg, this->data_size, cpu_state);
-        output << ", " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu_state);
+        output << DISASSEMBLER::effective_address(ADDR_MODE_DIRECT_DATA, this->shift_reg, this->data_size, cpu);
+        output << ", " << DISASSEMBLER::effective_address(this->addr_mode, this->addr_reg, this->data_size, cpu);
     }
 
     return output.str();

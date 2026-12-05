@@ -3,27 +3,27 @@
 using namespace M68K;
 using namespace INSTRUCTION;
 
-void Stop::execute(CPUState& cpu_state) const {
-    if (!cpu_state.require_supervisor()) {
+void Stop::execute(CPU& cpu) const {
+    if (!cpu.require_supervisor()) {
         return;
     }
 
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
-    uint32_t sr = cpu_state.get_data(ADDR_MODE_IMMEDIATE, REG_D0, SIZE_WORD);
-    cpu_state.registers.set(REG_SR, SIZE_WORD, sr);
-    cpu_state.stopped = true;
+    uint32_t sr = cpu.get_data(ADDR_MODE_IMMEDIATE, REG_D0, SIZE_WORD);
+    cpu.registers.set(REG_SR, SIZE_WORD, sr);
+    cpu.stopped = true;
 }
 
-std::string Stop::disassembly(CPUState& cpu_state) const {
-    uint32_t pc = cpu_state.registers.get(REG_PC, SIZE_LONG);
+std::string Stop::disassembly(CPU& cpu) const {
+    uint32_t pc = cpu.registers.get(REG_PC, SIZE_LONG);
     pc += SIZE_WORD;
-    cpu_state.registers.set(REG_PC, SIZE_LONG, pc);
+    cpu.registers.set(REG_PC, SIZE_LONG, pc);
 
     std::ostringstream output;
-    output << "stop " << DISASSEMBLER::effective_address(ADDR_MODE_IMMEDIATE, REG_D0, SIZE_WORD, cpu_state);
+    output << "stop " << DISASSEMBLER::effective_address(ADDR_MODE_IMMEDIATE, REG_D0, SIZE_WORD, cpu);
     return output.str();
 }
 
